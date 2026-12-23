@@ -1,0 +1,480 @@
+import { useEffect, useState } from 'react';
+import { ExternalLink, FileText, Image, Loader2, Save, Trash2, Upload } from 'lucide-react';
+import { supabase } from '../../lib/supabaseClient';
+import { BUCKETS, deleteFile, uploadFile } from '../../lib/storageService';
+import { usePortfolio } from '../../context/PortfolioContext';
+import { useToast } from '../../context/ToastContext';
+
+const EMPTY_PROFILE = {
+  id: null,
+  name: '',
+  designation: '',
+  shortRolesText: '',
+  intro: '',
+  biography: '',
+  location: '',
+  email: '',
+  github_url: '',
+  linkedin_url: '',
+  profile_image_path: '',
+  resume_path: '',
+};
+
+export default function ManageProfile() {
+  const { refreshPortfolio } = usePortfolio();
+  const { showToast } = useToast();
+
+  const [form, setForm] = useState(EMPTY_PROFILE);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingResume, setUploadingResume] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      setLoading(true);
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .limit(1)
+        .maybeSingle();
+
+      if (!active) return;
+      if (error) {
+        showToast(error.message || 'Failed to load profile.', 'error');
+      } else if (data) {
+        setForm({
+          id: data.id,
+          name: data.name || '',
+          designation: data.designation || '',
+          shortRolesText: Array.isArray(data.short_roles) ? data.short_roles.join('\n') : '',
+          intro: data.intro || '',
+          biography: data.biography || '',
+          location: data.location || '',
+          email: data.email || '',
+          github_url: data.github_url || '',
+          linkedin_url: data.linkedin_url || '',
+          profile_image_path: data.profile_image_path || '',
+          resume_path: data.resume_path || '',
+        });
+      }
+      setLoading(false);
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const persistProfile = async (overrides = {}) => {
+    const merged = { ...form, ...overrides };
+    const payload = {
+      name: merged.name.trim(),
+      designation: merged.designation.trim(),
+      short_roles: merged.shortRolesText
+        .split('\n')
+        .map((r) => r.trim())
+        .filter(Boolean),
+      intro: merged.intro.trim(),
+      biography: merged.biography.trim(),
+      location: merged.location.trim(),
+      email: merged.email.trim(),
+      github_url: merged.github_url.trim(),
+      linkedin_url: merged.linkedin_url.trim(),
+      profile_image_path: merged.profile_image_path,
+      resume_path: merged.resume_path,
+    };
+
+    if (!payload.name) {
+      throw new Error('Name is required.');
+    }
+
+    if (merged.id) {
+      const { error } = await supabase.from('profiles').update(payload).eq('id', merged.id);
+      if (error) throw error;
+    } else {
+      const { data, error } = await supabase
+        .from('profiles')
+        .insert(payload)
+        .select('id')
+        .single();
+      if (error) throw error;
+      setForm((prev) => ({ ...prev, id: data.id }));
+    }
+
+    await refreshPortfolio();
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await persistProfile();
+      showToast('Profile saved successfully.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Could not save profile.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    try {
+      const { publicUrl } = await uploadFile(
+        BUCKETS.PROFILE_IMAGES,
+        file,
+        form.profile_image_path
+      );
+      setForm((prev) => ({ ...prev, profile_image_path: publicUrl }));
+      await persistProfile({ profile_image_path: publicUrl });
+      showToast('Profile photo updated!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Photo upload failed.', 'error');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    if (!form.profile_image_path) return;
+    setUploadingPhoto(true);
+    try {
+      await deleteFile(BUCKETS.PROFILE_IMAGES, form.profile_image_path);
+      setForm((prev) => ({ ...prev, profile_image_path: '' }));
+      await persistProfile({ profile_image_path: '' });
+      showToast('Profile photo removed.', 'info');
+    } catch (err) {
+      showToast(err.message || 'Could not remove photo.', 'error');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleResumeUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingResume(true);
+    try {
+      const { publicUrl } = await uploadFile(BUCKETS.RESUMES, file, form.resume_path);
+      setForm((prev) => ({ ...prev, resume_path: publicUrl }));
+      await persistProfile({ resume_path: publicUrl });
+      showToast('Resume PDF updated!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Resume upload failed.', 'error');
+    } finally {
+      setUploadingResume(false);
+    }
+  };
+
+  const handleRemoveResume = async () => {
+    if (!form.resume_path) return;
+    setUploadingResume(true);
+    try {
+      await deleteFile(BUCKETS.RESUMES, form.resume_path);
+      setForm((prev) => ({ ...prev, resume_path: '' }));
+      await persistProfile({ resume_path: '' });
+      showToast('Resume removed.', 'info');
+    } catch (err) {
+      showToast(err.message || 'Could not remove resume.', 'error');
+    } finally {
+      setUploadingResume(false);
+    }
+  };
+
+  const inputClass =
+    'mt-1.5 w-full rounded-lg border border-[var(--border-color)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent)]';
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+        <Loader2 size={18} className="animate-spin text-[var(--accent)]" />
+        Loading profile...
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Profile & Resume</h1>
+        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          Manage your public bio, social links, profile photograph, and resume PDF.
+        </p>
+      </div>
+
+      {/* Media Uploads */}
+      <div className="grid gap-6 md:grid-cols-2">
+        {/* Profile Photo Card */}
+        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <Image size={17} className="text-[var(--accent)]" />
+            Profile Photograph
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            JPG, PNG, or WebP (max 2 MB)
+          </p>
+
+          <div className="mt-4 flex items-center gap-4">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)]">
+              {form.profile_image_path ? (
+                <img
+                  src={form.profile_image_path}
+                  alt="Profile preview"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-xs font-bold text-[var(--text-secondary)]">
+                  No Photo
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0a192f] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] dark:bg-[#60a5fa] dark:text-[#071120]">
+                {uploadingPhoto ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Upload size={14} />
+                )}
+                {form.profile_image_path ? 'Replace' : 'Upload'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoUpload}
+                  disabled={uploadingPhoto}
+                  className="hidden"
+                />
+              </label>
+
+              {form.profile_image_path && (
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  disabled={uploadingPhoto}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-500/30 px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
+                >
+                  <Trash2 size={14} />
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Resume Card */}
+        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <FileText size={17} className="text-[var(--accent)]" />
+            Resume (PDF)
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            PDF only (max 5 MB). Publicly downloadable by recruiters.
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0a192f] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8] dark:bg-[#60a5fa] dark:text-[#071120]">
+              {uploadingResume ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <Upload size={14} />
+              )}
+              {form.resume_path ? 'Replace Resume' : 'Upload Resume'}
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={handleResumeUpload}
+                disabled={uploadingResume}
+                className="hidden"
+              />
+            </label>
+
+            {form.resume_path && (
+              <>
+                <a
+                  href={form.resume_path}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-color)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)]"
+                >
+                  <ExternalLink size={14} />
+                  View PDF
+                </a>
+                <button
+                  type="button"
+                  onClick={handleRemoveResume}
+                  disabled={uploadingResume}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-500/30 px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
+                >
+                  <Trash2 size={14} />
+                  Remove
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Text Fields Form */}
+      <form
+        onSubmit={handleSave}
+        className="space-y-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6"
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="name" className="text-sm font-medium">
+              Full Name
+            </label>
+            <input
+              id="name"
+              name="name"
+              required
+              value={form.name}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="location" className="text-sm font-medium">
+              Location
+            </label>
+            <input
+              id="location"
+              name="location"
+              placeholder="Gwalior, India"
+              value={form.location}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="designation" className="text-sm font-medium">
+            Full Designation
+          </label>
+          <input
+            id="designation"
+            name="designation"
+            value={form.designation}
+            onChange={handleChange}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="shortRolesText" className="text-sm font-medium">
+            Animated Hero Roles (one per line)
+          </label>
+          <textarea
+            id="shortRolesText"
+            name="shortRolesText"
+            rows={3}
+            value={form.shortRolesText}
+            onChange={handleChange}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="intro" className="text-sm font-medium">
+            Short Introduction (Home Hero & About)
+          </label>
+          <textarea
+            id="intro"
+            name="intro"
+            rows={3}
+            value={form.intro}
+            onChange={handleChange}
+            className={inputClass}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="biography" className="text-sm font-medium">
+            Biography (About Page)
+          </label>
+          <textarea
+            id="biography"
+            name="biography"
+            rows={4}
+            value={form.biography}
+            onChange={handleChange}
+            className={inputClass}
+          />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-3">
+          <div>
+            <label htmlFor="email" className="text-sm font-medium">
+              Public Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="your@email.com"
+              value={form.email}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="github_url" className="text-sm font-medium">
+              GitHub URL
+            </label>
+            <input
+              id="github_url"
+              name="github_url"
+              type="url"
+              placeholder="https://github.com/..."
+              value={form.github_url}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="linkedin_url" className="text-sm font-medium">
+              LinkedIn URL
+            </label>
+            <input
+              id="linkedin_url"
+              name="linkedin_url"
+              type="url"
+              placeholder="https://linkedin.com/in/..."
+              value={form.linkedin_url}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+        </div>
+
+        <div className="pt-2">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#0a192f] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:opacity-60 dark:bg-[#60a5fa] dark:text-[#071120]"
+          >
+            {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+            {saving ? 'Saving...' : 'Save Profile'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
