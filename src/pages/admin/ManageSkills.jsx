@@ -2,11 +2,20 @@ import { useCallback, useEffect, useState } from 'react';
 import { Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { SKILL_CATEGORIES } from '../../lib/defaultData';
+import { SKILL_LEVEL_OPTIONS } from '../../lib/skillIcons';
+import SkillIconBadge from '../../components/portfolio/SkillIconBadge';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 
-const EMPTY_SKILL = { id: null, name: '', category: 'Programming', display_order: 0 };
+const EMPTY_SKILL = {
+  id: null,
+  name: '',
+  category: 'Programming',
+  level: '',
+  icon_url: '',
+  display_order: 0,
+};
 
 export default function ManageSkills() {
   const { refreshPortfolio } = usePortfolio();
@@ -69,6 +78,8 @@ export default function ManageSkills() {
     const payload = {
       name: form.name.trim(),
       category: form.category.trim(),
+      level: form.level.trim(),
+      icon_url: form.icon_url.trim(),
       display_order: Number(form.display_order) || 0,
     };
 
@@ -121,66 +132,105 @@ export default function ManageSkills() {
     <div>
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Skills</h1>
       <p className="mt-1 text-sm text-[var(--text-secondary)]">
-        Add, edit, or remove skills organized by category.
+        Add, edit, or remove skills. Popular technologies get full-color logos automatically!
       </p>
 
       <form
         onSubmit={handleSave}
-        className="mt-6 grid gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5 sm:grid-cols-12 sm:items-end"
+        className="mt-6 space-y-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5"
       >
-        <div className="sm:col-span-4">
-          <label className="text-xs font-medium">Skill Name *</label>
-          <input
-            required
-            placeholder="e.g., PyTorch"
-            value={form.name}
-            onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-            className={inputClass}
-          />
+        <div className="flex flex-wrap items-center gap-4">
+          <SkillIconBadge name={form.name || 'Code'} iconUrl={form.icon_url} size="lg" />
+          <div className="text-xs text-[var(--text-secondary)]">
+            <p className="font-semibold text-[var(--text-primary)]">Live Icon Preview</p>
+            <p>Type a name like Python, React, PyTorch, Docker — or paste a custom icon URL below.</p>
+          </div>
         </div>
-        <div className="sm:col-span-4">
-          <label className="text-xs font-medium">Category *</label>
-          <input
-            required
-            list="skill-category-options"
-            value={form.category}
-            onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-            className={inputClass}
-          />
-          <datalist id="skill-category-options">
-            {SKILL_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat} />
-            ))}
-          </datalist>
-        </div>
-        <div className="sm:col-span-2">
-          <label className="text-xs font-medium">Order</label>
-          <input
-            type="number"
-            value={form.display_order}
-            onChange={(e) => setForm((p) => ({ ...p, display_order: e.target.value }))}
-            className={inputClass}
-          />
-        </div>
-        <div className="flex gap-2 sm:col-span-2">
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#0a192f] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:opacity-60 dark:bg-[#60a5fa] dark:text-[#071120]"
-          >
-            {saving ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
-            {form.id ? 'Update' : 'Add'}
-          </button>
-          {form.id && (
-            <button
-              type="button"
-              onClick={() => setForm(EMPTY_SKILL)}
-              aria-label="Cancel edit"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-color)]"
+
+        <div className="grid gap-4 sm:grid-cols-12 sm:items-end">
+          <div className="sm:col-span-3">
+            <label className="text-xs font-medium">Skill Name *</label>
+            <input
+              required
+              placeholder="e.g., PyTorch"
+              value={form.name}
+              onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+
+          <div className="sm:col-span-3">
+            <label className="text-xs font-medium">Category *</label>
+            <input
+              required
+              list="skill-category-options"
+              value={form.category}
+              onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
+              className={inputClass}
+            />
+            <datalist id="skill-category-options">
+              {SKILL_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat} />
+              ))}
+            </datalist>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="text-xs font-medium">Level (optional)</label>
+            <select
+              value={form.level}
+              onChange={(e) => setForm((p) => ({ ...p, level: e.target.value }))}
+              className={inputClass}
             >
-              <X size={15} />
+              {SKILL_LEVEL_OPTIONS.map((opt) => (
+                <option key={opt || 'none'} value={opt}>
+                  {opt || 'None'}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="text-xs font-medium">Order</label>
+            <input
+              type="number"
+              value={form.display_order}
+              onChange={(e) => setForm((p) => ({ ...p, display_order: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+
+          <div className="flex gap-2 sm:col-span-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg bg-[#0a192f] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:opacity-60 dark:bg-[#60a5fa] dark:text-[#071120]"
+            >
+              {saving ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
+              {form.id ? 'Update' : 'Add'}
             </button>
-          )}
+            {form.id && (
+              <button
+                type="button"
+                onClick={() => setForm(EMPTY_SKILL)}
+                aria-label="Cancel edit"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-color)]"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium">Custom Icon URL (optional override)</label>
+          <input
+            type="url"
+            placeholder="Leave blank for automatic logo, or paste https://...svg/png"
+            value={form.icon_url}
+            onChange={(e) => setForm((p) => ({ ...p, icon_url: e.target.value }))}
+            className={inputClass}
+          />
         </div>
       </form>
 
@@ -197,36 +247,51 @@ export default function ManageSkills() {
               className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-5"
             >
               <h2 className="text-sm font-bold text-[var(--accent)]">{category}</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((skill) => (
                   <div
                     key={skill.id}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-1.5 text-sm"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)] p-3"
                   >
-                    <span className="font-medium">{skill.name}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm({
-                          id: skill.id,
-                          name: skill.name,
-                          category: skill.category,
-                          display_order: skill.display_order ?? 0,
-                        })
-                      }
-                      aria-label={`Edit ${skill.name}`}
-                      className="cursor-pointer text-[var(--text-secondary)] hover:text-[var(--accent)]"
-                    >
-                      <Pencil size={13} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(skill)}
-                      aria-label={`Delete ${skill.name}`}
-                      className="cursor-pointer text-red-500 hover:text-red-600"
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <SkillIconBadge name={skill.name} iconUrl={skill.icon_url} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">{skill.name}</p>
+                        {skill.level && (
+                          <p className="truncate text-xs text-[var(--text-secondary)]">
+                            {skill.level}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm({
+                            id: skill.id,
+                            name: skill.name,
+                            category: skill.category,
+                            level: skill.level || '',
+                            icon_url: skill.icon_url || '',
+                            display_order: skill.display_order ?? 0,
+                          })
+                        }
+                        aria-label={`Edit ${skill.name}`}
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--accent)]"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(skill)}
+                        aria-label={`Delete ${skill.name}`}
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-red-500 hover:text-red-600"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
