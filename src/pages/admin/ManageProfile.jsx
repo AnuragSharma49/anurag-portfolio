@@ -16,6 +16,8 @@ const EMPTY_PROFILE = {
   email: '',
   github_url: '',
   linkedin_url: '',
+  instagram_url: '',
+  x_url: '',
   profile_image_path: '',
   resume_path: '',
 };
@@ -32,36 +34,36 @@ export default function ManageProfile() {
 
   useEffect(() => {
     let active = true;
-    async function load() {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .limit(1)
-        .maybeSingle();
+    supabase
+      .from('profiles')
+      .select('*')
+      .limit(1)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          showToast(error.message || 'Failed to load profile.', 'error');
+        } else if (data) {
+          setForm({
+            id: data.id,
+            name: data.name || '',
+            designation: data.designation || '',
+            shortRolesText: Array.isArray(data.short_roles) ? data.short_roles.join('\n') : '',
+            intro: data.intro || '',
+            biography: data.biography || '',
+            location: data.location || '',
+            email: data.email || '',
+            github_url: data.github_url || '',
+            linkedin_url: data.linkedin_url || '',
+            instagram_url: data.instagram_url || '',
+            x_url: data.x_url || '',
+            profile_image_path: data.profile_image_path || '',
+            resume_path: data.resume_path || '',
+          });
+        }
+        setLoading(false);
+      });
 
-      if (!active) return;
-      if (error) {
-        showToast(error.message || 'Failed to load profile.', 'error');
-      } else if (data) {
-        setForm({
-          id: data.id,
-          name: data.name || '',
-          designation: data.designation || '',
-          shortRolesText: Array.isArray(data.short_roles) ? data.short_roles.join('\n') : '',
-          intro: data.intro || '',
-          biography: data.biography || '',
-          location: data.location || '',
-          email: data.email || '',
-          github_url: data.github_url || '',
-          linkedin_url: data.linkedin_url || '',
-          profile_image_path: data.profile_image_path || '',
-          resume_path: data.resume_path || '',
-        });
-      }
-      setLoading(false);
-    }
-    load();
     return () => {
       active = false;
     };
@@ -87,6 +89,8 @@ export default function ManageProfile() {
       email: merged.email.trim(),
       github_url: merged.github_url.trim(),
       linkedin_url: merged.linkedin_url.trim(),
+      instagram_url: merged.instagram_url.trim(),
+      x_url: merged.x_url.trim(),
       profile_image_path: merged.profile_image_path,
       resume_path: merged.resume_path,
     };
@@ -217,15 +221,12 @@ export default function ManageProfile() {
 
       {/* Media Uploads */}
       <div className="grid gap-6 md:grid-cols-2">
-        {/* Profile Photo Card */}
         <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Image size={17} className="text-[var(--accent)]" />
             Profile Photograph
           </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            JPG, PNG, or WebP (max 2 MB)
-          </p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">JPG, PNG, or WebP (max 2 MB)</p>
 
           <div className="mt-4 flex items-center gap-4">
             <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-muted)]">
@@ -274,7 +275,6 @@ export default function ManageProfile() {
           </div>
         </div>
 
-        {/* Resume Card */}
         <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
           <div className="flex items-center gap-2 text-sm font-bold">
             <FileText size={17} className="text-[var(--accent)]" />
@@ -417,7 +417,7 @@ export default function ManageProfile() {
           />
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="email" className="text-sm font-medium">
               Public Email
@@ -441,7 +441,7 @@ export default function ManageProfile() {
               id="github_url"
               name="github_url"
               type="url"
-              placeholder="https://github.com/..."
+              placeholder="https://github.com/AnuragSharma49"
               value={form.github_url}
               onChange={handleChange}
               className={inputClass}
@@ -458,6 +458,36 @@ export default function ManageProfile() {
               type="url"
               placeholder="https://linkedin.com/in/..."
               value={form.linkedin_url}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="instagram_url" className="text-sm font-medium">
+              Instagram URL
+            </label>
+            <input
+              id="instagram_url"
+              name="instagram_url"
+              type="url"
+              placeholder="https://instagram.com/..."
+              value={form.instagram_url}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="x_url" className="text-sm font-medium">
+              X (Twitter) URL
+            </label>
+            <input
+              id="x_url"
+              name="x_url"
+              type="url"
+              placeholder="https://x.com/..."
+              value={form.x_url}
               onChange={handleChange}
               className={inputClass}
             />

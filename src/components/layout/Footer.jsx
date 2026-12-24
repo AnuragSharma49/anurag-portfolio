@@ -1,6 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from '../common/SocialIcons';
+import {
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  XIcon,
+} from '../common/SocialIcons';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 export default function Footer() {
@@ -17,7 +22,7 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {profile.github_url && (
             <a
               href={profile.github_url}
@@ -38,6 +43,28 @@ export default function Footer() {
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
             >
               <LinkedinIcon size={18} />
+            </a>
+          )}
+          {profile.instagram_url && (
+            <a
+              href={profile.instagram_url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Instagram profile"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <InstagramIcon size={18} />
+            </a>
+          )}
+          {profile.x_url && (
+            <a
+              href={profile.x_url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="X profile"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <XIcon size={15} />
             </a>
           )}
           {profile.email && (

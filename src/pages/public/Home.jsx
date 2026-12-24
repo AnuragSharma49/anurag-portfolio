@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Download, FolderGit2, MapPin } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from '../../components/common/SocialIcons';
+import {
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  XIcon,
+} from '../../components/common/SocialIcons';
 import SectionHeading from '../../components/common/SectionHeading';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { TECHNICAL_INTERESTS } from '../../lib/defaultData';
@@ -114,6 +119,32 @@ export default function Home() {
               >
                 <LinkedinIcon size={17} />
                 LinkedIn
+              </a>
+            )}
+
+            {profile.instagram_url && (
+              <a
+                href={profile.instagram_url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram profile"
+                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <InstagramIcon size={17} />
+                Instagram
+              </a>
+            )}
+
+            {profile.x_url && (
+              <a
+                href={profile.x_url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="X profile"
+                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-color)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <XIcon size={15} />
+                X
               </a>
             )}
           </div>

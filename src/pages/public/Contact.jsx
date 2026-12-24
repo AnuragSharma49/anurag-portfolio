@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Loader2, Mail, MapPin, Send } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from '../../components/common/SocialIcons';
+import {
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+  XIcon,
+} from '../../components/common/SocialIcons';
 import SectionHeading from '../../components/common/SectionHeading';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { isSupabaseConfigured, supabase } from '../../lib/supabaseClient';
@@ -168,6 +173,28 @@ export default function Contact() {
                 >
                   <LinkedinIcon size={16} className="shrink-0 text-[var(--accent)]" />
                   <span>LinkedIn Profile</span>
+                </a>
+              )}
+              {profile.instagram_url && (
+                <a
+                  href={profile.instagram_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2.5 transition hover:text-[var(--accent)]"
+                >
+                  <InstagramIcon size={16} className="shrink-0 text-[var(--accent)]" />
+                  <span>Instagram Profile</span>
+                </a>
+              )}
+              {profile.x_url && (
+                <a
+                  href={profile.x_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2.5 transition hover:text-[var(--accent)]"
+                >
+                  <XIcon size={14} className="shrink-0 text-[var(--accent)]" />
+                  <span>X Profile</span>
                 </a>
               )}
             </div>

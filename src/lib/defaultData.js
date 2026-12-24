@@ -1,5 +1,5 @@
 // Initial editable data (no invented internships, certifications, achievements, or results).
-// Once Supabase is connected in Phase 6, live database data replaces this.
+// Once Supabase is connected, live database data replaces this.
 
 export const DEFAULT_PROFILE = {
   name: 'Anurag Sharma',
@@ -19,6 +19,8 @@ export const DEFAULT_PROFILE = {
   email: '',              // Editable placeholder (set via Admin Dashboard)
   github_url: 'https://github.com/AnuragSharma49',
   linkedin_url: '',       // Editable placeholder (set via Admin Dashboard)
+  instagram_url: '',      // Editable placeholder (set via Admin Dashboard)
+  x_url: '',              // Editable placeholder (set via Admin Dashboard)
 };
 
 export const TECHNICAL_INTERESTS = [
@@ -104,13 +106,13 @@ export const DEFAULT_EDUCATION = [
     institution: 'Madhav Institute of Technology & Science (MITS), Gwalior, India',
     degree: 'B.Tech',
     branch: 'Artificial Intelligence',
-    start_year: '', // Add via Admin Dashboard
-    end_year: '',   // Add via Admin Dashboard
+    start_year: '',
+    end_year: '',
     description: 'Editable placeholder: Add relevant academic details or coursework via the Admin Dashboard.',
   },
 ];
 
-export const DEFAULT_CERTIFICATES = []; // Empty until real certificates are uploaded
+export const DEFAULT_CERTIFICATES = [];
 
 export const NAV_LINKS = [
   { label: 'Home', to: '/' },
