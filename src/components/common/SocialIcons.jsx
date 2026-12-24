@@ -127,6 +127,7 @@ function LeetcodeIcon({ size = 18, className = '' }) {
 }
 
 // Options shown in /admin/profile dropdown
+// eslint-disable-next-line react-refresh/only-export-components
 export const SOCIAL_PLATFORMS = [
   { id: 'youtube', label: 'YouTube' },
   { id: 'leetcode', label: 'LeetCode' },
@@ -194,6 +195,7 @@ export function DynamicSocialIcon({ platform = 'website', size = 17, className =
 }
 
 // Allow only safe http/https/mailto URLs
+// eslint-disable-next-line react-refresh/only-export-components
 export function sanitizeSocialUrl(rawUrl = '') {
   const trimmed = String(rawUrl).trim();
   if (!trimmed) return '';
