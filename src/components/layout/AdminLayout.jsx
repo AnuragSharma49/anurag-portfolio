@@ -54,8 +54,12 @@ export default function AdminLayout() {
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center justify-between border-b border-[var(--border-color)] px-5">
         <Link to="/admin" className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#0a192f] text-xs font-extrabold text-white dark:bg-[#60a5fa] dark:text-[#071120]">
-            AS
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-color)] bg-white p-0.5">
+            <img
+              src="/logo.jpeg"
+              alt="Anurag Sharma logo"
+              className="h-full w-full object-contain"
+            />
           </span>
           <span className="text-sm">Admin Panel</span>
         </Link>
@@ -109,12 +113,10 @@ export default function AdminLayout() {
 
   return (
     <div className="flex min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
-      {/* Desktop Sidebar */}
       <aside className="hidden w-60 shrink-0 border-r border-[var(--border-color)] bg-[var(--bg-surface)] lg:block">
         <div className="sticky top-0 h-screen">{SidebarContent}</div>
       </aside>
 
-      {/* Mobile Drawer */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -128,7 +130,6 @@ export default function AdminLayout() {
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-surface)]/90 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">

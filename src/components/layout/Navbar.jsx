@@ -8,7 +8,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
-    `text-sm font-medium transition-colors ${
+    `whitespace-nowrap text-sm font-medium transition-colors ${
       isActive
         ? 'text-[var(--accent)]'
         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -16,23 +16,25 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--border-color)] bg-[var(--bg-surface)]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        {/* Brand */}
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        {/* Brand Logo + Name */}
         <Link
           to="/"
           onClick={() => setMenuOpen(false)}
-          className="flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--text-primary)]"
+          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-tight text-[var(--text-primary)]"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#0a192f] text-sm font-extrabold text-white dark:bg-[#60a5fa] dark:text-[#071120]">
-            AS
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border-color)] bg-white p-0.5">
+            <img
+              src="/logo.jpeg"
+              alt="Anurag Sharma logo"
+              className="h-full w-full object-contain"
+            />
           </span>
-          <span>
-            Anurag<span className="text-[var(--accent)]">.</span>
-          </span>
+          <span>Anurag Sharma</span>
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-4 lg:gap-6 md:flex" aria-label="Main navigation">
           {NAV_LINKS.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === '/'} className={linkClass}>
               {item.label}
@@ -41,7 +43,7 @@ export default function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 md:flex">
           <ThemeToggle />
           <Link
             to="/resume"
