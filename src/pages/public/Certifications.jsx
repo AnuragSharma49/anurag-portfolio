@@ -20,7 +20,7 @@ export default function Certifications() {
       {loading && certificates.length === 0 ? (
         <p className="mt-10 text-sm text-[var(--text-secondary)]">Loading certificates...</p>
       ) : certs.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-surface)] px-6 py-16 text-center">
+        <div className="accent-card mt-10 px-6 py-16 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent)]">
             <Award size={24} />
           </div>
@@ -44,7 +44,7 @@ export default function Certifications() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.35, delay: idx * 0.06 }}
-                className="flex flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] transition hover:border-[var(--accent)]"
+                className="accent-card flex flex-col overflow-hidden transition hover:-translate-y-0.5"
               >
                 <div className="flex aspect-[16/10] items-center justify-center border-b border-[var(--border-color)] bg-[var(--bg-muted)]">
                   {isPdf || !cert.file_path ? (
@@ -112,7 +112,7 @@ export default function Certifications() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)]"
+              className="accent-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden"
             >
               <div className="flex items-center justify-between border-b border-[var(--border-color)] px-5 py-3.5">
                 <div>

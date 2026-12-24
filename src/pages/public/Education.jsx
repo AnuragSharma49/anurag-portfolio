@@ -17,7 +17,7 @@ export default function Education() {
       {loading && education.length === 0 ? (
         <p className="mt-10 text-sm text-[var(--text-secondary)]">Loading education...</p>
       ) : education.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-surface)] p-12 text-center">
+        <div className="accent-card mt-10 p-12 text-center">
           <p className="text-sm text-[var(--text-secondary)]">
             No education records added yet. Add them via the Admin Dashboard.
           </p>
@@ -39,7 +39,7 @@ export default function Education() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.4, delay: idx * 0.08 }}
-                className="relative rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6 sm:p-8"
+                className="accent-card relative p-6 sm:p-8"
               >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex items-start gap-4">

@@ -45,7 +45,7 @@ export default function Skills() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.35, delay: idx * 0.06 }}
-                className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6 transition hover:border-[var(--accent)]"
+                className="accent-card p-6 transition hover:-translate-y-0.5"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-light)] text-[var(--accent)]">
@@ -54,7 +54,6 @@ export default function Skills() {
                   <h3 className="text-lg font-bold text-[var(--text-primary)]">{category}</h3>
                 </div>
 
-                {/* Circular Icon Grid (matches your reference layout) */}
                 <div className="mt-6 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4">
                   {items.map((skill) => (
                     <div

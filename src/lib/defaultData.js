@@ -15,13 +15,14 @@ export const DEFAULT_PROFILE = {
   biography:
     'Editable placeholder: Update your biography, learning journey, and career direction here from the Admin Dashboard once connected.',
   location: 'Gwalior, India',
-  profile_image_path: '', // Upload via Admin Dashboard
-  resume_path: '',        // Upload via Admin Dashboard
-  email: '',              // Editable placeholder (set via Admin Dashboard)
+  profile_image_path: '',
+  resume_path: '',
+  email: '',
   github_url: 'https://github.com/AnuragSharma49',
-  linkedin_url: '',       // Editable placeholder (set via Admin Dashboard)
-  instagram_url: '',      // Editable placeholder (set via Admin Dashboard)
-  x_url: '',              // Editable placeholder (set via Admin Dashboard)
+  linkedin_url: '',
+  instagram_url: '',
+  x_url: '',
+  social_links: [], // Unlimited dynamic links: [{ platform, label, url }]
 };
 
 export const TECHNICAL_INTERESTS = [

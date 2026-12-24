@@ -29,7 +29,7 @@ export default function About() {
           transition={{ duration: 0.45 }}
           className="space-y-6 lg:col-span-7"
         >
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+          <div className="accent-card p-6">
             <div className="flex items-center gap-2.5 text-[var(--accent)]">
               <User size={18} />
               <h3 className="text-base font-bold text-[var(--text-primary)]">Personal Introduction</h3>
@@ -39,7 +39,7 @@ export default function About() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+          <div className="accent-card p-6">
             <div className="flex items-center gap-2.5 text-[var(--accent)]">
               <Sparkles size={18} />
               <h3 className="text-base font-bold text-[var(--text-primary)]">Biography</h3>
@@ -49,7 +49,7 @@ export default function About() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+          <div className="accent-card p-6">
             <div className="flex items-center gap-2.5 text-[var(--accent)]">
               <Compass size={18} />
               <h3 className="text-base font-bold text-[var(--text-primary)]">Career Direction</h3>
@@ -69,7 +69,7 @@ export default function About() {
           className="space-y-6 lg:col-span-5"
         >
           {primaryEdu && (
-            <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+            <div className="accent-card p-6">
               <div className="flex items-center gap-2.5 text-[var(--accent)]">
                 <GraduationCap size={18} />
                 <h3 className="text-base font-bold text-[var(--text-primary)]">Education</h3>
@@ -81,7 +81,7 @@ export default function About() {
             </div>
           )}
 
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+          <div className="accent-card p-6">
             <h3 className="text-base font-bold text-[var(--text-primary)]">Technical Interests</h3>
             <div className="mt-4 flex flex-wrap gap-2">
               {TECHNICAL_INTERESTS.map((interest) => (

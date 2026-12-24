@@ -32,7 +32,6 @@ export default function Projects() {
         description="Dynamic projects loaded from PostgreSQL. Technologies, screenshots, GitHub repositories, and live links are managed via the Admin Dashboard."
       />
 
-      {/* Category Filter Buttons */}
       <div className="mt-8 flex flex-wrap gap-2">
         {categories.map((cat) => {
           const active = selectedCategory === cat;
@@ -53,11 +52,10 @@ export default function Projects() {
         })}
       </div>
 
-      {/* Project Grid */}
       {loading && projects.length === 0 ? (
         <p className="mt-10 text-sm text-[var(--text-secondary)]">Loading projects...</p>
       ) : filtered.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-surface)] p-12 text-center">
+        <div className="accent-card mt-10 p-12 text-center">
           <p className="text-sm text-[var(--text-secondary)]">No projects found in this category.</p>
         </div>
       ) : (
@@ -68,9 +66,8 @@ export default function Projects() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, delay: idx * 0.06 }}
-              className="flex flex-col overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] transition hover:-translate-y-1 hover:border-[var(--accent)]"
+              className="accent-card flex flex-col overflow-hidden transition hover:-translate-y-1"
             >
-              {/* Thumbnail */}
               <div className="relative flex aspect-[16/9] items-center justify-center border-b border-[var(--border-color)] bg-[var(--bg-muted)]">
                 {project.image_path ? (
                   <img
@@ -96,7 +93,6 @@ export default function Projects() {
                 )}
               </div>
 
-              {/* Content */}
               <div className="flex flex-1 flex-col p-6">
                 {project.category && (
                   <p className="text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
@@ -123,7 +119,6 @@ export default function Projects() {
                   </div>
                 )}
 
-                {/* Links */}
                 <div className="mt-5 flex flex-wrap gap-2 border-t border-[var(--border-color)] pt-4">
                   {project.github_url ? (
                     <a

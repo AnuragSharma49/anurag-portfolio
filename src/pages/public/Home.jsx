@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Download, FolderGit2, MapPin } from 'lucide-react';
 import {
+  DynamicSocialIcon,
   GithubIcon,
   InstagramIcon,
   LinkedinIcon,
   XIcon,
+  sanitizeSocialUrl,
 } from '../../components/common/SocialIcons';
 import SectionHeading from '../../components/common/SectionHeading';
 import { usePortfolio } from '../../context/PortfolioContext';
@@ -28,6 +30,9 @@ export default function Home() {
   const safeRole = roles[roleIndex % roles.length];
   const featuredProjects = projects.filter((p) => p.featured && p.is_published);
   const heroBadge = profile.hero_badge?.trim();
+  const extraLinks = Array.isArray(profile.social_links)
+    ? profile.social_links.filter((l) => l?.label && sanitizeSocialUrl(l?.url))
+    : [];
 
   return (
     <div>
@@ -45,7 +50,6 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="md:col-span-7"
           >
-            {/* Dynamic Hero Badge — editable from /admin/profile */}
             {heroBadge && (
               <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/95 backdrop-blur-sm">
                 <MapPin size={14} className="text-[#fdcd01]" />
@@ -57,7 +61,6 @@ export default function Home() {
               {profile.name}
             </h1>
 
-            {/* Animated Hero Roles — exact yellow #fdcd01 sampled from your photo */}
             <div className="mt-3 flex h-8 items-center">
               <AnimatePresence mode="wait">
                 <motion.p
@@ -145,6 +148,21 @@ export default function Home() {
                   X
                 </a>
               )}
+
+              {/* Dynamic Extra Social / App Links from /admin/profile */}
+              {extraLinks.map((item, idx) => (
+                <a
+                  key={`${item.platform}-${item.label}-${idx}`}
+                  href={sanitizeSocialUrl(item.url)}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={item.label}
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition hover:bg-white/20"
+                >
+                  <DynamicSocialIcon platform={item.platform} size={17} />
+                  {item.label}
+                </a>
+              ))}
             </div>
           </motion.div>
 
@@ -213,7 +231,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED PROJECTS (separate cards as requested) */}
+      {/* SELECTED PROJECTS (separate accent-card boxes) */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, Loader2, Mail, MapPin, Send } from 'lucide-react';
 import {
+  DynamicSocialIcon,
   GithubIcon,
   InstagramIcon,
   LinkedinIcon,
   XIcon,
+  sanitizeSocialUrl,
 } from '../../components/common/SocialIcons';
 import SectionHeading from '../../components/common/SectionHeading';
 import { usePortfolio } from '../../context/PortfolioContext';
@@ -26,6 +28,10 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const extraLinks = Array.isArray(profile.social_links)
+    ? profile.social_links.filter((l) => l?.label && sanitizeSocialUrl(l?.url))
+    : [];
 
   const validate = () => {
     const next = {};
@@ -137,7 +143,7 @@ export default function Contact() {
 
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-4">
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+          <div className="accent-card p-6">
             <h3 className="text-base font-bold text-[var(--text-primary)]">Details</h3>
             <div className="mt-4 space-y-3 text-sm text-[var(--text-secondary)]">
               <div className="flex items-center gap-2.5">
@@ -197,6 +203,22 @@ export default function Contact() {
                   <span>X Profile</span>
                 </a>
               )}
+              {extraLinks.map((item, idx) => (
+                <a
+                  key={`${item.platform}-${item.label}-${idx}`}
+                  href={sanitizeSocialUrl(item.url)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2.5 transition hover:text-[var(--accent)]"
+                >
+                  <DynamicSocialIcon
+                    platform={item.platform}
+                    size={16}
+                    className="shrink-0 text-[var(--accent)]"
+                  />
+                  <span>{item.label}</span>
+                </a>
+              ))}
             </div>
           </div>
         </div>
@@ -204,7 +226,7 @@ export default function Contact() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6 sm:p-8 lg:col-span-8"
+          className="accent-card p-6 sm:p-8 lg:col-span-8"
         >
           {/* Hidden Honeypot field for spam protection */}
           <div className="hidden" aria-hidden="true">

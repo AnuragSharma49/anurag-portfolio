@@ -29,7 +29,7 @@ export default function Resume() {
       </div>
 
       {!resumeUrl ? (
-        <div className="mt-10 rounded-xl border border-dashed border-[var(--border-color)] bg-[var(--bg-surface)] px-6 py-16 text-center">
+        <div className="accent-card mt-10 px-6 py-16 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent)]">
             <FileText size={24} />
           </div>
@@ -37,12 +37,12 @@ export default function Resume() {
             Resume not uploaded yet
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-sm text-[var(--text-secondary)]">
-            Once you upload your PDF resume in the Admin Dashboard (Phase 9), visitors will be
-            able to preview and download it directly from this page.
+            Once you upload your PDF resume in the Admin Dashboard, visitors will be able to
+            preview and download it directly from this page.
           </p>
         </div>
       ) : (
-        <div className="mt-10 overflow-hidden rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)]">
+        <div className="accent-card mt-10 overflow-hidden">
           <iframe
             src={resumeUrl}
             title={`${profile.name} Resume`}

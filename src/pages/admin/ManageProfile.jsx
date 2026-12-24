@@ -1,7 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, FileText, Image, Loader2, Save, Trash2, Upload } from 'lucide-react';
+import {
+  ExternalLink,
+  FileText,
+  Image,
+  Link2,
+  Loader2,
+  Plus,
+  Save,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { BUCKETS, deleteFile, uploadFile } from '../../lib/storageService';
+import {
+  DynamicSocialIcon,
+  SOCIAL_PLATFORMS,
+  sanitizeSocialUrl,
+} from '../../components/common/SocialIcons';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { useToast } from '../../context/ToastContext';
 
@@ -19,15 +34,19 @@ const EMPTY_PROFILE = {
   linkedin_url: '',
   instagram_url: '',
   x_url: '',
+  social_links: [],
   profile_image_path: '',
   resume_path: '',
 };
+
+const EMPTY_EXTRA_LINK = { platform: 'youtube', label: 'YouTube', url: '' };
 
 export default function ManageProfile() {
   const { refreshPortfolio } = usePortfolio();
   const { showToast } = useToast();
 
   const [form, setForm] = useState(EMPTY_PROFILE);
+  const [newLink, setNewLink] = useState(EMPTY_EXTRA_LINK);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -59,6 +78,7 @@ export default function ManageProfile() {
             linkedin_url: data.linkedin_url || '',
             instagram_url: data.instagram_url || '',
             x_url: data.x_url || '',
+            social_links: Array.isArray(data.social_links) ? data.social_links : [],
             profile_image_path: data.profile_image_path || '',
             resume_path: data.resume_path || '',
           });
@@ -76,8 +96,58 @@ export default function ManageProfile() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handlePlatformChange = (platformId) => {
+    const match = SOCIAL_PLATFORMS.find((p) => p.id === platformId);
+    setNewLink((prev) => ({
+      ...prev,
+      platform: platformId,
+      label: match ? match.label : prev.label,
+    }));
+  };
+
+  const handleAddSocialLink = () => {
+    const cleanUrl = sanitizeSocialUrl(newLink.url);
+    if (!newLink.label.trim()) {
+      showToast('Please enter a label for the link.', 'error');
+      return;
+    }
+    if (!cleanUrl) {
+      showToast('Please enter a valid URL starting with https:// or http://', 'error');
+      return;
+    }
+
+    setForm((prev) => ({
+      ...prev,
+      social_links: [
+        ...prev.social_links,
+        {
+          platform: newLink.platform,
+          label: newLink.label.trim(),
+          url: cleanUrl,
+        },
+      ],
+    }));
+    setNewLink(EMPTY_EXTRA_LINK);
+    showToast('Link added — click "Save Profile" to publish live!', 'info');
+  };
+
+  const handleRemoveSocialLink = (index) => {
+    setForm((prev) => ({
+      ...prev,
+      social_links: prev.social_links.filter((_, idx) => idx !== index),
+    }));
+  };
+
   const persistProfile = async (overrides = {}) => {
     const merged = { ...form, ...overrides };
+    const cleanLinks = (Array.isArray(merged.social_links) ? merged.social_links : [])
+      .map((item) => ({
+        platform: String(item.platform || 'website'),
+        label: String(item.label || '').trim(),
+        url: sanitizeSocialUrl(item.url),
+      }))
+      .filter((item) => item.label && item.url);
+
     const payload = {
       name: merged.name.trim(),
       hero_badge: merged.hero_badge.trim(),
@@ -94,6 +164,7 @@ export default function ManageProfile() {
       linkedin_url: merged.linkedin_url.trim(),
       instagram_url: merged.instagram_url.trim(),
       x_url: merged.x_url.trim(),
+      social_links: cleanLinks,
       profile_image_path: merged.profile_image_path,
       resume_path: merged.resume_path,
     };
@@ -218,13 +289,13 @@ export default function ManageProfile() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Profile & Resume</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Manage your public bio, hero badge, social links, profile photograph, and resume PDF.
+          Manage your public bio, hero badge, social/app links, profile photo, and resume PDF.
         </p>
       </div>
 
       {/* Media Uploads */}
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+        <div className="accent-card p-6">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Image size={17} className="text-[var(--accent)]" />
             Profile Photograph
@@ -278,7 +349,7 @@ export default function ManageProfile() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+        <div className="accent-card p-6">
           <div className="flex items-center gap-2 text-sm font-bold">
             <FileText size={17} className="text-[var(--accent)]" />
             Resume (PDF)
@@ -330,11 +401,8 @@ export default function ManageProfile() {
         </div>
       </div>
 
-      {/* Text Fields Form */}
-      <form
-        onSubmit={handleSave}
-        className="space-y-5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6"
-      >
+      {/* Text & Social Form */}
+      <form onSubmit={handleSave} className="accent-card space-y-5 p-6">
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="name" className="text-sm font-medium">
@@ -508,6 +576,97 @@ export default function ManageProfile() {
               onChange={handleChange}
               className={inputClass}
             />
+          </div>
+        </div>
+
+        {/* Dynamic Unlimited Extra Social / App Links */}
+        <div className="border-t border-[var(--border-color)] pt-5">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <Link2 size={17} className="text-[var(--accent)]" />
+            Extra Social Media / App Links (Unlimited)
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Add YouTube, LeetCode, Kaggle, Telegram, Discord, Play Store apps, or any website — they
+            automatically appear with icons on Home, Footer, and Contact after you click Save Profile.
+          </p>
+
+          {/* Existing extra links */}
+          {form.social_links.length > 0 && (
+            <div className="mt-4 space-y-2">
+              {form.social_links.map((item, idx) => (
+                <div
+                  key={`${item.platform}-${item.url}-${idx}`}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] px-3.5 py-2.5"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--bg-surface)] text-[var(--accent)]">
+                      <DynamicSocialIcon platform={item.platform} size={16} />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                        {item.label}
+                      </p>
+                      <p className="truncate text-xs text-[var(--text-secondary)]">{item.url}</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveSocialLink(idx)}
+                    aria-label={`Remove ${item.label}`}
+                    className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-red-500/30 text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Add new extra link row */}
+          <div className="mt-4 grid gap-3 sm:grid-cols-12 sm:items-end">
+            <div className="sm:col-span-3">
+              <label className="text-xs font-medium">Platform</label>
+              <select
+                value={newLink.platform}
+                onChange={(e) => handlePlatformChange(e.target.value)}
+                className={inputClass}
+              >
+                {SOCIAL_PLATFORMS.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-3">
+              <label className="text-xs font-medium">Label</label>
+              <input
+                placeholder="e.g., LeetCode"
+                value={newLink.label}
+                onChange={(e) => setNewLink((prev) => ({ ...prev, label: e.target.value }))}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-4">
+              <label className="text-xs font-medium">URL</label>
+              <input
+                type="url"
+                placeholder="https://..."
+                value={newLink.url}
+                onChange={(e) => setNewLink((prev) => ({ ...prev, url: e.target.value }))}
+                className={inputClass}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <button
+                type="button"
+                onClick={handleAddSocialLink}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--accent)] bg-[var(--accent-light)] px-3 py-2.5 text-sm font-semibold text-[var(--accent-deep)] transition hover:bg-[var(--accent)] hover:text-white dark:text-[var(--text-primary)]"
+              >
+                <Plus size={15} />
+                Add
+              </button>
+            </div>
           </div>
         </div>
 
