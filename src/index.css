@@ -3,29 +3,31 @@
 /* Enable manual dark mode toggle using the .dark class on <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Portfolio color system: White + Light Blue + Deep Navy Blue */
+/* Color System: Deep Navy + Royal Blue + Crisp Ice-White */
 :root {
-  --bg-page: #f8fbff;
-  --bg-surface: #ffffff;
-  --bg-muted: #eef4fc;
-  --text-primary: #0a192f;     /* Deep Navy */
-  --text-secondary: #475569;   /* Slate */
-  --accent: #1d4ed8;           /* Primary Blue */
-  --accent-light: #dbeafe;     /* Light Blue */
-  --navy: #0a192f;
-  --border-color: #dbe7f5;
+  --bg-page: #f1f5fc;          /* Soft ice-white backdrop so white cards pop */
+  --bg-surface: #ffffff;       /* Crisp white cards */
+  --bg-muted: #e8effb;         /* Light blue-gray chips/badges */
+  --text-primary: #0f172a;     /* Deep slate text */
+  --text-secondary: #475569;   /* Muted slate text */
+  --accent: #1d4ed8;           /* Royal Blue */
+  --accent-deep: #1e3a8a;      /* Deep Royal Blue for headings */
+  --accent-light: #dbeafe;     /* Soft Light Blue */
+  --navy: #06112b;             /* Solid Deep Navy bar (Navbar / Footer) */
+  --border-color: #d6e2f5;     /* Subtle cool border */
 }
 
 .dark {
-  --bg-page: #071120;          /* Deep Navy Dark */
-  --bg-surface: #0d1b31;
-  --bg-muted: #132542;
+  --bg-page: #050d1f;          /* Midnight Navy */
+  --bg-surface: #0b1936;       /* Elevated Navy card */
+  --bg-muted: #132852;         /* Muted Navy chip */
   --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent: #60a5fa;           /* Soft Light Blue */
-  --accent-light: #172f54;
-  --navy: #e2e8f0;
-  --border-color: #1e3557;
+  --text-secondary: #9fb2cc;
+  --accent: #60a5fa;           /* Bright Sky Blue */
+  --accent-deep: #93c5fd;      /* Soft Sky Blue heading */
+  --accent-light: #172f5f;
+  --navy: #040a18;
+  --border-color: #1c3563;
 }
 
 html {
@@ -43,4 +45,22 @@ body {
 
 h1, h2, h3, h4 {
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+}
+
+/* Signature Deep Navy -> Royal Blue hero banner */
+.hero-banner {
+  background: linear-gradient(125deg, #071434 0%, #0f2f7a 52%, #1d4ed8 100%);
+}
+
+.dark .hero-banner {
+  background: linear-gradient(125deg, #040b1d 0%, #0b2259 55%, #1e40af 100%);
+}
+
+/* Clean card with Royal Blue left accent bar (matches your reference) */
+.accent-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 16px -4px rgba(10, 25, 47, 0.06);
 }
