@@ -25,6 +25,8 @@ export default function Education() {
       ) : (
         <div className="mt-10 space-y-6">
           {education.map((edu, idx) => {
+            const branch = edu.branch?.trim();
+            const heading = branch ? `${edu.degree} in ${branch}` : edu.degree;
             const duration =
               edu.start_year || edu.end_year
                 ? `${edu.start_year || '—'} – ${edu.end_year || 'Present'}`
@@ -45,9 +47,7 @@ export default function Education() {
                       <GraduationCap size={24} />
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-[var(--text-primary)]">
-                        {edu.degree} in {edu.branch}
-                      </h3>
+                      <h3 className="text-xl font-bold text-[var(--text-primary)]">{heading}</h3>
                       <p className="mt-1 text-sm font-medium text-[var(--text-secondary)]">
                         {edu.institution}
                       </p>

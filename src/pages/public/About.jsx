@@ -7,6 +7,12 @@ import { TECHNICAL_INTERESTS } from '../../lib/defaultData';
 export default function About() {
   const { profile, education } = usePortfolio();
   const primaryEdu = education[0];
+  const primaryBranch = primaryEdu?.branch?.trim();
+  const primaryHeading = primaryEdu
+    ? primaryBranch
+      ? `${primaryEdu.degree} in ${primaryBranch}`
+      : primaryEdu.degree
+    : '';
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
@@ -17,7 +23,6 @@ export default function About() {
       />
 
       <div className="mt-10 grid gap-6 lg:grid-cols-12">
-        {/* Left: Intro & Biography */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -57,7 +62,6 @@ export default function About() {
           </div>
         </motion.div>
 
-        {/* Right: Education Summary & Interests */}
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -71,7 +75,7 @@ export default function About() {
                 <h3 className="text-base font-bold text-[var(--text-primary)]">Education</h3>
               </div>
               <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
-                {primaryEdu.degree} in {primaryEdu.branch}
+                {primaryHeading}
               </p>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">{primaryEdu.institution}</p>
             </div>
