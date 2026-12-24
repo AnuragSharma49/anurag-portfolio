@@ -41,11 +41,10 @@ export default function Skills() {
             return (
               <motion.div
                 key={category}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, delay: idx * 0.06 }}
-                className="accent-card p-6 transition hover:-translate-y-0.5"
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: idx * 0.08 }}
+                className="soft-card p-6 transition hover:-translate-y-0.5"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-light)] text-[var(--accent)]">
@@ -55,9 +54,12 @@ export default function Skills() {
                 </div>
 
                 <div className="mt-6 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4">
-                  {items.map((skill) => (
-                    <div
+                  {items.map((skill, sIdx) => (
+                    <motion.div
                       key={skill.id}
+                      initial={{ opacity: 0, scale: 0.88 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3, delay: idx * 0.06 + sIdx * 0.035 }}
                       className="group flex flex-col items-center text-center"
                     >
                       <SkillIconBadge name={skill.name} iconUrl={skill.icon_url} size="lg" />
@@ -69,7 +71,7 @@ export default function Skills() {
                           {skill.level}
                         </p>
                       )}
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </motion.div>

@@ -32,7 +32,12 @@ export default function Projects() {
         description="Dynamic projects loaded from PostgreSQL. Technologies, screenshots, GitHub repositories, and live links are managed via the Admin Dashboard."
       />
 
-      <div className="mt-8 flex flex-wrap gap-2">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.08 }}
+        className="mt-8 flex flex-wrap gap-2"
+      >
         {categories.map((cat) => {
           const active = selectedCategory === cat;
           return (
@@ -43,30 +48,34 @@ export default function Projects() {
               className={`cursor-pointer rounded-lg border px-3.5 py-1.5 text-sm font-medium transition ${
                 active
                   ? 'border-[#0a192f] bg-[#0a192f] text-white dark:border-[#60a5fa] dark:bg-[#60a5fa] dark:text-[#071120]'
-                  : 'border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]'
+                  : 'border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-bar)] hover:text-[var(--text-primary)]'
               }`}
             >
               {cat}
             </button>
           );
         })}
-      </div>
+      </motion.div>
 
       {loading && projects.length === 0 ? (
         <p className="mt-10 text-sm text-[var(--text-secondary)]">Loading projects...</p>
       ) : filtered.length === 0 ? (
-        <div className="accent-card mt-10 p-12 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="soft-card mt-10 p-12 text-center"
+        >
           <p className="text-sm text-[var(--text-secondary)]">No projects found in this category.</p>
-        </div>
+        </motion.div>
       ) : (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((project, idx) => (
             <motion.article
               key={project.id}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: idx * 0.06 }}
-              className="accent-card flex flex-col overflow-hidden transition hover:-translate-y-1"
+              transition={{ duration: 0.38, delay: idx * 0.07 }}
+              className="soft-card flex flex-col overflow-hidden transition hover:-translate-y-1"
             >
               <div className="relative flex aspect-[16/9] items-center justify-center border-b border-[var(--border-color)] bg-[var(--bg-muted)]">
                 {project.image_path ? (

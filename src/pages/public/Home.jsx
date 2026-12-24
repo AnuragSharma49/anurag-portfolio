@@ -149,7 +149,6 @@ export default function Home() {
                 </a>
               )}
 
-              {/* Dynamic Extra Social / App Links from /admin/profile */}
               {extraLinks.map((item, idx) => (
                 <a
                   key={`${item.platform}-${item.label}-${idx}`}
@@ -210,28 +209,38 @@ export default function Home() {
         </div>
       )}
 
-      {/* TECHNICAL INTERESTS CARD */}
+      {/* TECHNICAL INTERESTS CARD (soft light-blue left accent bar) */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="accent-card p-6 sm:p-8">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="accent-card p-6 sm:p-8"
+        >
           <SectionHeading
             eyebrow="Focus Areas"
             title="Technical Interests"
             description="Core domains I am actively studying and building projects in."
           />
           <div className="mt-7 flex flex-wrap gap-2.5">
-            {TECHNICAL_INTERESTS.map((interest) => (
-              <span
+            {TECHNICAL_INTERESTS.map((interest, idx) => (
+              <motion.span
                 key={interest}
-                className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] px-4 py-2 text-sm font-medium text-[var(--accent-deep)] transition hover:border-[var(--accent)]"
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.3, delay: idx * 0.04 }}
+                className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] px-4 py-2 text-sm font-medium text-[var(--accent-deep)] transition hover:border-[var(--accent-bar)]"
               >
                 {interest}
-              </span>
+              </motion.span>
             ))}
           </div>
-        </div>
+        </motion.div>
       </section>
 
-      {/* SELECTED PROJECTS (separate accent-card boxes) */}
+      {/* SELECTED PROJECTS (separate cards with soft light-blue left accent bar) */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
@@ -252,9 +261,9 @@ export default function Home() {
           {featuredProjects.map((project, idx) => (
             <motion.article
               key={project.id}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: idx * 0.08 }}
               className="accent-card flex flex-col justify-between p-6 transition hover:-translate-y-1"
             >

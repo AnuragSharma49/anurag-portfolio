@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Info, Loader2, Mail, MapPin, Send } from 'lucide-react';
 import {
   DynamicSocialIcon,
@@ -142,8 +143,13 @@ export default function Contact() {
       />
 
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-4">
-          <div className="accent-card p-6">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.06 }}
+          className="space-y-4 lg:col-span-4"
+        >
+          <div className="soft-card p-6">
             <h3 className="text-base font-bold text-[var(--text-primary)]">Details</h3>
             <div className="mt-4 space-y-3 text-sm text-[var(--text-secondary)]">
               <div className="flex items-center gap-2.5">
@@ -221,12 +227,15 @@ export default function Contact() {
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        <form
+        <motion.form
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.14 }}
           onSubmit={handleSubmit}
           noValidate
-          className="accent-card p-6 sm:p-8 lg:col-span-8"
+          className="soft-card p-6 sm:p-8 lg:col-span-8"
         >
           {/* Hidden Honeypot field for spam protection */}
           <div className="hidden" aria-hidden="true">
@@ -342,7 +351,7 @@ export default function Contact() {
             {submitting ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
             {submitting ? 'Sending...' : 'Send Message'}
           </button>
-        </form>
+        </motion.form>
       </div>
     </section>
   );

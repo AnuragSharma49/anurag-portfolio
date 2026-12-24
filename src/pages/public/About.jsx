@@ -23,13 +23,13 @@ export default function About() {
       />
 
       <div className="mt-10 grid gap-6 lg:grid-cols-12">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="space-y-6 lg:col-span-7"
-        >
-          <div className="accent-card p-6">
+        <div className="space-y-6 lg:col-span-7">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.05 }}
+            className="soft-card p-6"
+          >
             <div className="flex items-center gap-2.5 text-[var(--accent)]">
               <User size={18} />
               <h3 className="text-base font-bold text-[var(--text-primary)]">Personal Introduction</h3>
@@ -37,9 +37,14 @@ export default function About() {
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
               {profile.intro}
             </p>
-          </div>
+          </motion.div>
 
-          <div className="accent-card p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.13 }}
+            className="soft-card p-6"
+          >
             <div className="flex items-center gap-2.5 text-[var(--accent)]">
               <Sparkles size={18} />
               <h3 className="text-base font-bold text-[var(--text-primary)]">Biography</h3>
@@ -47,9 +52,14 @@ export default function About() {
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
               {profile.biography}
             </p>
-          </div>
+          </motion.div>
 
-          <div className="accent-card p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.21 }}
+            className="soft-card p-6"
+          >
             <div className="flex items-center gap-2.5 text-[var(--accent)]">
               <Compass size={18} />
               <h3 className="text-base font-bold text-[var(--text-primary)]">Career Direction</h3>
@@ -59,17 +69,17 @@ export default function About() {
               fundamentals in Python, C++, Data Structures & Algorithms, SQL, Machine Learning,
               and Full-Stack Web Development.
             </p>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="space-y-6 lg:col-span-5"
-        >
+        <div className="space-y-6 lg:col-span-5">
           {primaryEdu && (
-            <div className="accent-card p-6">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="soft-card p-6"
+            >
               <div className="flex items-center gap-2.5 text-[var(--accent)]">
                 <GraduationCap size={18} />
                 <h3 className="text-base font-bold text-[var(--text-primary)]">Education</h3>
@@ -78,23 +88,31 @@ export default function About() {
                 {primaryHeading}
               </p>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">{primaryEdu.institution}</p>
-            </div>
+            </motion.div>
           )}
 
-          <div className="accent-card p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.18 }}
+            className="soft-card p-6"
+          >
             <h3 className="text-base font-bold text-[var(--text-primary)]">Technical Interests</h3>
             <div className="mt-4 flex flex-wrap gap-2">
-              {TECHNICAL_INTERESTS.map((interest) => (
-                <span
+              {TECHNICAL_INTERESTS.map((interest, idx) => (
+                <motion.span
                   key={interest}
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.25, delay: 0.22 + idx * 0.03 }}
                   className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-muted)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)]"
                 >
                   {interest}
-                </span>
+                </motion.span>
               ))}
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

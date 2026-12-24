@@ -20,7 +20,12 @@ export default function Certifications() {
       {loading && certificates.length === 0 ? (
         <p className="mt-10 text-sm text-[var(--text-secondary)]">Loading certificates...</p>
       ) : certs.length === 0 ? (
-        <div className="accent-card mt-10 px-6 py-16 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.08 }}
+          className="soft-card mt-10 px-6 py-16 text-center"
+        >
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent)]">
             <Award size={24} />
           </div>
@@ -31,7 +36,7 @@ export default function Certifications() {
             Certificates (PDF or image) added through the Admin Dashboard will appear here with
             preview and download options.
           </p>
-        </div>
+        </motion.div>
       ) : (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {certs.map((cert, idx) => {
@@ -40,11 +45,10 @@ export default function Certifications() {
             return (
               <motion.article
                 key={cert.id}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, delay: idx * 0.06 }}
-                className="accent-card flex flex-col overflow-hidden transition hover:-translate-y-0.5"
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.38, delay: idx * 0.07 }}
+                className="soft-card flex flex-col overflow-hidden transition hover:-translate-y-1"
               >
                 <div className="flex aspect-[16/10] items-center justify-center border-b border-[var(--border-color)] bg-[var(--bg-muted)]">
                   {isPdf || !cert.file_path ? (
@@ -112,7 +116,7 @@ export default function Certifications() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="accent-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden"
+              className="soft-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden"
             >
               <div className="flex items-center justify-between border-b border-[var(--border-color)] px-5 py-3.5">
                 <div>

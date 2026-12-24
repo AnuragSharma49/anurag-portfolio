@@ -5,27 +5,29 @@
 
 /* Color System: Deep Navy + Royal Blue + Crisp Ice-White */
 :root {
-  --bg-page: #f1f5fc;          /* Soft ice-white backdrop so white cards pop */
-  --bg-surface: #ffffff;       /* Crisp white cards */
-  --bg-muted: #e8effb;         /* Light blue-gray chips/badges */
-  --text-primary: #0f172a;     /* Deep slate text */
-  --text-secondary: #475569;   /* Muted slate text */
-  --accent: #1d4ed8;           /* Royal Blue */
-  --accent-deep: #1e3a8a;      /* Deep Royal Blue for headings */
-  --accent-light: #dbeafe;     /* Soft Light Blue */
-  --navy: #06112b;             /* Solid Deep Navy bar (Navbar / Footer) */
-  --border-color: #d6e2f5;     /* Subtle cool border */
+  --bg-page: #f1f5fc;
+  --bg-surface: #ffffff;
+  --bg-muted: #e8effb;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent: #1d4ed8;
+  --accent-deep: #1e3a8a;
+  --accent-light: #dbeafe;
+  --accent-bar: #60a5fa;       /* Softer light-blue left bar (Home only) */
+  --navy: #06112b;
+  --border-color: #d6e2f5;
 }
 
 .dark {
-  --bg-page: #050d1f;          /* Midnight Navy */
-  --bg-surface: #0b1936;       /* Elevated Navy card */
-  --bg-muted: #132852;         /* Muted Navy chip */
+  --bg-page: #050d1f;
+  --bg-surface: #0b1936;
+  --bg-muted: #132852;
   --text-primary: #f1f5f9;
   --text-secondary: #9fb2cc;
-  --accent: #60a5fa;           /* Bright Sky Blue */
-  --accent-deep: #93c5fd;      /* Soft Sky Blue heading */
+  --accent: #60a5fa;
+  --accent-deep: #93c5fd;
   --accent-light: #172f5f;
+  --accent-bar: #93c5fd;       /* Soft sky-blue left bar in dark mode (Home only) */
   --navy: #040a18;
   --border-color: #1c3563;
 }
@@ -56,11 +58,25 @@ h1, h2, h3, h4 {
   background: linear-gradient(125deg, #040b1d 0%, #0b2259 55%, #1e40af 100%);
 }
 
-/* Clean card with Royal Blue left accent bar (matches your reference) */
+/* HOME ONLY: Card with softer light-blue left accent bar */
 .accent-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--accent-bar);
   border-radius: 0.75rem;
   box-shadow: 0 4px 16px -4px rgba(10, 25, 47, 0.06);
+}
+
+/* ALL OTHER SECTIONS: Clean card with no left accent bar */
+.soft-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 16px -4px rgba(10, 25, 47, 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.soft-card:hover {
+  border-color: var(--accent-bar);
+  box-shadow: 0 8px 22px -6px rgba(10, 25, 47, 0.09);
 }
