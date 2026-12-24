@@ -8,6 +8,7 @@ import { useToast } from '../../context/ToastContext';
 const EMPTY_PROFILE = {
   id: null,
   name: '',
+  hero_badge: '',
   designation: '',
   shortRolesText: '',
   intro: '',
@@ -47,6 +48,7 @@ export default function ManageProfile() {
           setForm({
             id: data.id,
             name: data.name || '',
+            hero_badge: data.hero_badge ?? '',
             designation: data.designation || '',
             shortRolesText: Array.isArray(data.short_roles) ? data.short_roles.join('\n') : '',
             intro: data.intro || '',
@@ -78,6 +80,7 @@ export default function ManageProfile() {
     const merged = { ...form, ...overrides };
     const payload = {
       name: merged.name.trim(),
+      hero_badge: merged.hero_badge.trim(),
       designation: merged.designation.trim(),
       short_roles: merged.shortRolesText
         .split('\n')
@@ -215,7 +218,7 @@ export default function ManageProfile() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Profile & Resume</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Manage your public bio, social links, profile photograph, and resume PDF.
+          Manage your public bio, hero badge, social links, profile photograph, and resume PDF.
         </p>
       </div>
 
@@ -360,6 +363,20 @@ export default function ManageProfile() {
               className={inputClass}
             />
           </div>
+        </div>
+
+        <div>
+          <label htmlFor="hero_badge" className="text-sm font-medium">
+            Hero Badge Text (top pill on Home page)
+          </label>
+          <input
+            id="hero_badge"
+            name="hero_badge"
+            placeholder="B.Tech Artificial Intelligence · MITS Gwalior"
+            value={form.hero_badge}
+            onChange={handleChange}
+            className={inputClass}
+          />
         </div>
 
         <div>

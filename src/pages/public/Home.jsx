@@ -27,12 +27,12 @@ export default function Home() {
 
   const safeRole = roles[roleIndex % roles.length];
   const featuredProjects = projects.filter((p) => p.featured && p.is_published);
+  const heroBadge = profile.hero_badge?.trim();
 
   return (
     <div>
       {/* DEEP NAVY -> ROYAL BLUE HERO BANNER */}
       <section className="hero-banner relative overflow-hidden text-white">
-        {/* Subtle dot overlay */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-15 [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:26px_26px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
@@ -45,15 +45,19 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="md:col-span-7"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/95 backdrop-blur-sm">
-              <MapPin size={14} className="text-[#93c5fd]" />
-              <span>B.Tech Artificial Intelligence · MITS Gwalior</span>
-            </div>
+            {/* Dynamic Hero Badge — editable from /admin/profile */}
+            {heroBadge && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/95 backdrop-blur-sm">
+                <MapPin size={14} className="text-[#fdcd01]" />
+                <span>{heroBadge}</span>
+              </div>
+            )}
 
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
               {profile.name}
             </h1>
 
+            {/* Animated Hero Roles — exact yellow #fdcd01 sampled from your photo */}
             <div className="mt-3 flex h-8 items-center">
               <AnimatePresence mode="wait">
                 <motion.p
@@ -62,7 +66,7 @@ export default function Home() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.3 }}
-                  className="text-lg font-semibold text-[#bfdbfe] sm:text-xl"
+                  className="text-lg font-bold text-[#fdcd01] sm:text-xl"
                 >
                   {safeRole}
                 </motion.p>
@@ -154,7 +158,7 @@ export default function Home() {
             <div className="relative w-64 sm:w-72 lg:w-80">
               <div
                 aria-hidden="true"
-                className="absolute -right-3 -bottom-3 h-full w-full rounded-2xl border-2 border-[#93c5fd]/45 bg-white/10"
+                className="absolute -right-3 -bottom-3 h-full w-full rounded-2xl border-2 border-[#fdcd01]/50 bg-white/10"
               />
               <div className="relative aspect-square overflow-hidden rounded-2xl border-2 border-white/30 bg-[#0b1f4d] shadow-2xl">
                 {profile.profile_image_path ? (
@@ -209,7 +213,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED PROJECTS */}
+      {/* FEATURED PROJECTS (separate cards as requested) */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading

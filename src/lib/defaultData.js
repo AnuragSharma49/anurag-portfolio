@@ -3,6 +3,7 @@
 
 export const DEFAULT_PROFILE = {
   name: 'Anurag Sharma',
+  hero_badge: 'B.Tech Artificial Intelligence · MITS Gwalior',
   designation: 'Aspiring AI/ML Engineer | B.Tech Artificial Intelligence Student | Software Developer',
   shortRoles: [
     'Aspiring AI/ML Engineer',
