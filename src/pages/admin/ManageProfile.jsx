@@ -8,6 +8,7 @@ import {
   Plus,
   Save,
   Trash2,
+  Trophy,
   Upload,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
@@ -34,6 +35,7 @@ const EMPTY_PROFILE = {
   linkedin_url: '',
   instagram_url: '',
   x_url: '',
+  cricheroes_url: '',
   social_links: [],
   profile_image_path: '',
   resume_path: '',
@@ -78,6 +80,7 @@ export default function ManageProfile() {
             linkedin_url: data.linkedin_url || '',
             instagram_url: data.instagram_url || '',
             x_url: data.x_url || '',
+            cricheroes_url: data.cricheroes_url || '',
             social_links: Array.isArray(data.social_links) ? data.social_links : [],
             profile_image_path: data.profile_image_path || '',
             resume_path: data.resume_path || '',
@@ -164,6 +167,7 @@ export default function ManageProfile() {
       linkedin_url: merged.linkedin_url.trim(),
       instagram_url: merged.instagram_url.trim(),
       x_url: merged.x_url.trim(),
+      cricheroes_url: sanitizeSocialUrl(merged.cricheroes_url),
       social_links: cleanLinks,
       profile_image_path: merged.profile_image_path,
       resume_path: merged.resume_path,
@@ -171,6 +175,10 @@ export default function ManageProfile() {
 
     if (!payload.name) {
       throw new Error('Name is required.');
+    }
+
+    if (merged.cricheroes_url.trim() && !payload.cricheroes_url) {
+      throw new Error('CricHeroes URL must start with https:// or http://');
     }
 
     if (merged.id) {
@@ -289,13 +297,13 @@ export default function ManageProfile() {
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Profile & Resume</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Manage your public bio, hero badge, social/app links, profile photo, and resume PDF.
+          Manage your public bio, hero badge, social/app links, CricHeroes card, photo, and resume PDF.
         </p>
       </div>
 
       {/* Media Uploads */}
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="accent-card p-6">
+        <div className="soft-card p-6">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Image size={17} className="text-[var(--accent)]" />
             Profile Photograph
@@ -349,7 +357,7 @@ export default function ManageProfile() {
           </div>
         </div>
 
-        <div className="accent-card p-6">
+        <div className="soft-card p-6">
           <div className="flex items-center gap-2 text-sm font-bold">
             <FileText size={17} className="text-[var(--accent)]" />
             Resume (PDF)
@@ -402,7 +410,7 @@ export default function ManageProfile() {
       </div>
 
       {/* Text & Social Form */}
-      <form onSubmit={handleSave} className="accent-card space-y-5 p-6">
+      <form onSubmit={handleSave} className="soft-card space-y-5 p-6">
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="name" className="text-sm font-medium">
@@ -579,6 +587,27 @@ export default function ManageProfile() {
           </div>
         </div>
 
+        {/* CricHeroes — Home page "Beyond Code" card ONLY */}
+        <div className="border-t border-[var(--border-color)] pt-5">
+          <div className="flex items-center gap-2 text-sm font-bold">
+            <Trophy size={17} className="text-[var(--accent)]" />
+            CricHeroes Profile URL (Home Page &ldquo;Beyond Code&rdquo; Card Only)
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Shown exclusively in the &ldquo;Beyond Code — Cricket&rdquo; section on Home (never in
+            Contact or Footer). Leave blank to hide that card.
+          </p>
+          <input
+            id="cricheroes_url"
+            name="cricheroes_url"
+            type="url"
+            placeholder="https://cricheroes.in/player-profile/..."
+            value={form.cricheroes_url}
+            onChange={handleChange}
+            className={inputClass}
+          />
+        </div>
+
         {/* Dynamic Unlimited Extra Social / App Links */}
         <div className="border-t border-[var(--border-color)] pt-5">
           <div className="flex items-center gap-2 text-sm font-bold">
@@ -590,7 +619,6 @@ export default function ManageProfile() {
             automatically appear with icons on Home, Footer, and Contact after you click Save Profile.
           </p>
 
-          {/* Existing extra links */}
           {form.social_links.length > 0 && (
             <div className="mt-4 space-y-2">
               {form.social_links.map((item, idx) => (
@@ -622,7 +650,6 @@ export default function ManageProfile() {
             </div>
           )}
 
-          {/* Add new extra link row */}
           <div className="mt-4 grid gap-3 sm:grid-cols-12 sm:items-end">
             <div className="sm:col-span-3">
               <label className="text-xs font-medium">Platform</label>

@@ -22,7 +22,8 @@ export const DEFAULT_PROFILE = {
   linkedin_url: '',
   instagram_url: '',
   x_url: '',
-  social_links: [], // Unlimited dynamic links: [{ platform, label, url }]
+  cricheroes_url: '', // Shown only in Home "Beyond Code" card
+  social_links: [],
 };
 
 export const TECHNICAL_INTERESTS = [

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Download, FolderGit2, MapPin } from 'lucide-react';
+import { ArrowRight, Download, ExternalLink, FolderGit2, MapPin, Trophy } from 'lucide-react';
 import {
   DynamicSocialIcon,
   GithubIcon,
@@ -30,6 +30,7 @@ export default function Home() {
   const safeRole = roles[roleIndex % roles.length];
   const featuredProjects = projects.filter((p) => p.featured && p.is_published);
   const heroBadge = profile.hero_badge?.trim();
+  const cricheroesUrl = sanitizeSocialUrl(profile.cricheroes_url);
   const extraLinks = Array.isArray(profile.social_links)
     ? profile.social_links.filter((l) => l?.label && sanitizeSocialUrl(l?.url))
     : [];
@@ -209,7 +210,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* TECHNICAL INTERESTS CARD (soft light-blue left accent bar) */}
+      {/* TECHNICAL INTERESTS CARD */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -240,8 +241,8 @@ export default function Home() {
         </motion.div>
       </section>
 
-      {/* SELECTED PROJECTS (separate cards with soft light-blue left accent bar) */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      {/* SELECTED PROJECTS (separate cards) */}
+      <section className={`mx-auto max-w-6xl px-4 sm:px-6 ${cricheroesUrl ? 'pb-14' : 'pb-16'}`}>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
             eyebrow="Portfolio"
@@ -292,6 +293,47 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* BEYOND CODE — CRICHEROES CARD (Home page only, shown when URL is set) */}
+      {cricheroesUrl && (
+        <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="accent-card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+          >
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-light)] text-[var(--accent)]">
+                <Trophy size={24} />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+                  Beyond Code
+                </p>
+                <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[var(--accent-deep)]">
+                  Cricket &amp; Records
+                </h2>
+                <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+                  Away from the keyboard, I enjoy playing cricket. View my live match history and
+                  career records on CricHeroes.
+                </p>
+              </div>
+            </div>
+
+            <a
+              href={cricheroesUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg bg-[#0a192f] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] dark:bg-[#60a5fa] dark:text-[#071120] dark:hover:bg-[#93c5fd]"
+            >
+              View CricHeroes Profile
+              <ExternalLink size={15} />
+            </a>
+          </motion.div>
+        </section>
+      )}
     </div>
   );
 }
