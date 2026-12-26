@@ -1,8 +1,17 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Award, Download, Eye, FileText, X } from 'lucide-react';
+import { Award, Download, ExternalLink, Eye, FileText, X } from 'lucide-react';
 import SectionHeading from '../../components/common/SectionHeading';
 import { usePortfolio } from '../../context/PortfolioContext';
+
+function checkIsPdf(cert) {
+  return (
+    cert?.file_type === 'pdf' ||
+    String(cert?.file_path || '')
+      .toLowerCase()
+      .includes('.pdf')
+  );
+}
 
 export default function Certifications() {
   const { certificates, loading } = usePortfolio();
@@ -40,7 +49,7 @@ export default function Certifications() {
       ) : (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {certs.map((cert, idx) => {
-            const isPdf = cert.file_type === 'pdf' || cert.file_path?.toLowerCase().endsWith('.pdf');
+            const isPdf = checkIsPdf(cert);
 
             return (
               <motion.article
@@ -50,18 +59,47 @@ export default function Certifications() {
                 transition={{ duration: 0.38, delay: idx * 0.07 }}
                 className="soft-card flex flex-col overflow-hidden transition hover:-translate-y-1"
               >
-                <div className="flex aspect-[16/10] items-center justify-center border-b border-[var(--border-color)] bg-[var(--bg-muted)]">
-                  {isPdf || !cert.file_path ? (
-                    <FileText size={36} className="text-[var(--accent)]/80" />
+                {/* Live PDF or Image Preview */}
+                <button
+                  type="button"
+                  onClick={() => setPreviewCert(cert)}
+                  aria-label={`Preview ${cert.title}`}
+                  className="group relative flex aspect-[16/10] w-full cursor-pointer items-center justify-center overflow-hidden border-b border-[var(--border-color)] bg-white text-left"
+                >
+                  {!cert.file_path ? (
+                    <div className="flex h-full w-full items-center justify-center bg-[var(--bg-muted)]">
+                      <FileText size={36} className="text-[var(--accent)]/80" />
+                    </div>
+                  ) : isPdf ? (
+                    <>
+                      <iframe
+                        src={`${cert.file_path}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                        title={`${cert.title} preview`}
+                        loading="lazy"
+                        tabIndex={-1}
+                        className="pointer-events-none h-full w-full border-0 bg-white"
+                      />
+                      <span className="absolute top-2.5 right-2.5 rounded-md bg-[#06112b]/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                        PDF
+                      </span>
+                    </>
                   ) : (
                     <img
                       src={cert.file_path}
                       alt={cert.title}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                     />
                   )}
-                </div>
+
+                  {/* Subtle hover overlay */}
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#06112b]/0 text-xs font-semibold text-white opacity-0 transition group-hover:bg-[#06112b]/35 group-hover:opacity-100">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#06112b]/90 px-3 py-1.5">
+                      <Eye size={14} />
+                      Open Preview
+                    </span>
+                  </span>
+                </button>
 
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-base font-bold text-[var(--text-primary)]">{cert.title}</h3>
@@ -101,7 +139,7 @@ export default function Certifications() {
         </div>
       )}
 
-      {/* Preview Modal */}
+      {/* Full Preview Modal */}
       <AnimatePresence>
         {previewCert && (
           <motion.div
@@ -118,35 +156,55 @@ export default function Certifications() {
               onClick={(e) => e.stopPropagation()}
               className="soft-card flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden"
             >
-              <div className="flex items-center justify-between border-b border-[var(--border-color)] px-5 py-3.5">
-                <div>
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-color)] px-5 py-3.5">
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-bold text-[var(--text-primary)]">
                     {previewCert.title}
                   </h3>
-                  <p className="text-xs text-[var(--text-secondary)]">{previewCert.organization}</p>
+                  <p className="truncate text-xs text-[var(--text-secondary)]">
+                    {previewCert.organization}
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setPreviewCert(null)}
-                  aria-label="Close preview"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-primary)]"
-                >
-                  <X size={16} />
-                </button>
+
+                <div className="flex items-center gap-2">
+                  {previewCert.file_path && (
+                    <a
+                      href={previewCert.file_path}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-color)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    >
+                      <ExternalLink size={13} />
+                      Open in New Tab
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setPreviewCert(null)}
+                    aria-label="Close preview"
+                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-color)] text-[var(--text-primary)]"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
               </div>
+
               <div className="flex-1 overflow-auto bg-[var(--bg-muted)] p-4">
-                {previewCert.file_type === 'pdf' ||
-                previewCert.file_path?.toLowerCase().endsWith('.pdf') ? (
+                {!previewCert.file_path ? (
+                  <p className="py-16 text-center text-sm text-[var(--text-secondary)]">
+                    No file uploaded for this certificate yet.
+                  </p>
+                ) : checkIsPdf(previewCert) ? (
                   <iframe
                     src={previewCert.file_path}
                     title={previewCert.title}
-                    className="h-[70vh] w-full rounded-lg bg-white"
+                    className="h-[72vh] w-full rounded-lg border-0 bg-white"
                   />
                 ) : (
                   <img
                     src={previewCert.file_path}
                     alt={previewCert.title}
-                    className="mx-auto max-h-[70vh] rounded-lg object-contain"
+                    className="mx-auto max-h-[72vh] rounded-lg object-contain"
                   />
                 )}
               </div>
